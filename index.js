@@ -1,13 +1,14 @@
 const express = require('express')
+require("dotenv").config();
 const path = require('path')
 const app = express()
-const PORT = 8001
+const PORT = process.env.PORT || 8001;
 const urlRoute = require('./router/url')
 const URL = require('./models/url')
 const { connectToMongoose } = require('./connection/connection')
 const staticRouter = require('./router/staticRouter')
 
-connectToMongoose('mongodb://127.0.0.1:27017/short_url')
+connectToMongoose(process.env.MONGODB_URI)
     .then(() => console.log("Connected"))
 app.set("view engine", "ejs");
 app.set("views", path.resolve('./views'))
