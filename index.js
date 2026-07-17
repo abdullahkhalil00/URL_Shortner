@@ -3,30 +3,40 @@ require("dotenv").config();
 const path = require('path')
 const app = express()
 const PORT = process.env.PORT || 8001;
-const urlRoute = require('./router/url')
+const cookieParse = require('cookie-parser')
 const URL = require('./models/url')
 const { connectToMongoose } = require('./connection/connection')
-const staticRouter = require('./router/staticRouter')
+const {restrictToLoggedIn , checkAuth} = require('./middleware/auth')
 
+
+
+    // ---------Router 
+const staticRouter = require('./router/staticRouter')
+const urlRoute = require('./router/url')
+const userRouter = require('./router/user')
+// ------Connect To MongoDB
 connectToMongoose(process.env.MONGODB_URI)
     .then(() => console.log("Connected"))
+
+// -----------MiddleWare 
 app.set("view engine", "ejs");
 app.set("views", path.resolve('./views'))
 app.use(express.json())
 app.use(express.urlencoded({extended:false}))
-
-app.use("/",staticRouter)
-
+app.use(cookieParse())
 
 
-app.get('/test', async (req, res) => {
-    const allUrls =await URL.find({})
-   
-    res.render('home',{
-        urls:allUrls
-    })
-})
-app.use('/url', urlRoute)
+
+// -------StaticRouter
+app.use("/",checkAuth,staticRouter)
+
+
+// -------userRouter 
+app.use('/user',  userRouter)
+
+
+// -------URLRouter
+app.use('/url', restrictToLoggedIn ,urlRoute)
 app.get('/url/:shortID', async (req, res) => {
     const shordId = req.params.shortID;
     const entry = await URL.findOneAndUpdate(

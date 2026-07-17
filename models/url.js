@@ -12,7 +12,11 @@ const urlSchema = new mongoose.Schema({
     },
     vistHistory:[
         {timestamp : {type : Number}}
-    ]
+    ],
+    createdBy:{
+        type:mongoose.Schema.ObjectId,
+        ref:"users"
+    }
 },
 
 {
